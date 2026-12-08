@@ -217,7 +217,7 @@ else
 
     % estimated loss using 'lowess' with a span of 0.65 as described in
     % Akbar (2018)
-    y1 = smooth(LB(:,2),LB(:,5),0.65,'lowess');
+    y1 = lowess_fit(LB(:,2),LB(:,5),0.65);
 
     % dry-down order; initial sm, difsm,tifsm, loss, lowess-0.65
     LB = [LB,y1];

@@ -55,11 +55,13 @@ sm = ts(:,3);  % m3/m3
 
 if reg_mode == 1    % quantile regression
 
-    [qreg,~] = S5_quantreg(LF(:,1),LF(:,2),beta,1);
+    % one output only: skips the bootstrap confidence intervals, which are
+    % not used here (same coefficients, much faster, no toolbox needed)
+    qreg = S5_quantreg(LF(:,1),LF(:,2),beta,1);
 
 else                % lowess regression
 
-    y1 = smooth(LF(:,1),LF(:,2),0.65,'lowess');
+    y1 = lowess_fit(LF(:,1),LF(:,2),0.65);
     qreg(1) = (y1(end) - y1(1))/(LF(end,1) - LF(1,1));
     qreg(2) = y1(end) - qreg(1)*LF(end,1);
 
@@ -112,8 +114,8 @@ if ~isempty(utc_idx7)
         idx_temp1 = utc_idx7(i);      % time index of SMAP observation at t
         idx_temp2 = utc_idx7(i) + 1;  % time index of SMAP observation at t+1
 
-        idx_time1 = knnsearch(ts(:,1),datenum(utc_smap(idx_temp1))); % find the row index in datenum for SMAP observations at t;
-        idx_time2 = knnsearch(ts(:,1),datenum(utc_smap(idx_temp2))); % find the row index in datenum for SMAP observations at t+1;
+        [~, idx_time1] = min(abs(ts(:,1) - datenum(utc_smap(idx_temp1)))); % row index in datenum for SMAP observations at t
+        [~, idx_time2] = min(abs(ts(:,1) - datenum(utc_smap(idx_temp2)))); % row index in datenum for SMAP observations at t+1
 
         qfs(idx_time1 + nstep7: idx_time2 -1) = 1;
 
@@ -181,10 +183,11 @@ NN = size(temp,1);
 
 if NN >= 120
 
-    bias = nanmean(temp(:,2) - temp(:,1));
+    bias = mean(temp(:,2) - temp(:,1),'omitnan');
     RMSE = sqrt(mean((temp(:,2) - temp(:,1)).^2));
     ubRMSE = sqrt(RMSE^2-bias^2);
-    R = corr(temp(:,1),temp(:,2),'rows','complete');
+    Rm = corrcoef(temp(:,1),temp(:,2));
+    R = Rm(1,2);
 
     met_val = [bias,RMSE,ubRMSE,R];
 

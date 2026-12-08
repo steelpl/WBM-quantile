@@ -1,5 +1,7 @@
 # WBM-quantile: water-balance gap filling of 12-hourly SMAP soil moisture
 
+[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=steelpl/WBM-quantile&file=main_rain2sm_12hr.m)
+
 MATLAB code and a worked example for filling temporal gaps in SMAP soil
 moisture with a simplified water balance model (WBM). Precipitation (GPM)
 adds water to the top soil layer, and a piecewise soil-moisture loss function
@@ -49,6 +51,14 @@ For each 9 km pixel and a time step dt = 0.5 day:
 
 ## Quick start
 
+In the browser: click **Open in MATLAB Online** above, sign in with a
+MathWorks account, accept the clone of the repository, and run
+`main_rain2sm_12hr`. Without a MATLAB licence this uses the free basic
+version of MATLAB Online (monthly hour and session limits apply); the
+example takes well under a minute.
+
+On a local MATLAB:
+
     cd WBM-quantile
     main_rain2sm_12hr
 
@@ -68,11 +78,16 @@ set and writes to `outputs/`:
 `reference/` holds the outputs of the original run (same pixel) for
 comparison. Set `pixel_id = []` to choose a random pixel.
 
-Check (MATLAB R2025b, December 2026): the example reproduces the reference
-parameters, loss table and gap-filled series exactly (maximum difference 0
-for `smap_sims` and `loss`, 1.4e-17 for the loss table; run time about
-1 min). Only the flags differ: with the 7-day fix below, 116 filled steps
-carry flag 1 instead of 27.
+Check (MATLAB R2025b, December 2026): with `fmincon` the example
+reproduces the reference parameters, loss table and gap-filled series
+exactly (maximum difference 0 for `smap_sims` and `loss`, 1.4e-17 for the
+loss table; run time about 20 s). Only the flags differ: with the 7-day fix
+below, 116 filled steps carry flag 1 instead of 27.
+
+Without the Optimization Toolbox the calibration falls back to a bounded
+`fminsearch`. For pixel 82 this gives Z = 300 mm, alpha = 3.0 and
+beta = 0.0057 (reference 332 mm, 2.1 and 0.0102); over the gap steps the
+filled SM differs from the reference by 0.0055 m3/m3 RMS (R = 0.999).
 
 Quality flags (`qf`): -1 before the first SMAP observation; 0 filled;
 1 filled more than 7 days after the last SMAP observation; 2 capped at
@@ -98,15 +113,22 @@ MATLAB v7.3 files, 4384 time steps (12-hourly, 2015-04-01 00:00 to
 | `S3_optparms.m` | `fmincon` calibration of alpha, Z and beta |
 | `S4_smfilgaps.m` | forward water balance, loss function, quality flags, metrics |
 | `S5_quantreg.m` | quantile regression (A. Grinsted 2008, see its header) |
+| `lowess_fit.m` | LOWESS smoother (Cleveland 1979), toolbox-free |
 | `S6_drydown_plot.m` | Figure 1 |
 | `S7_filledts_plot.m` | Figure 2 |
 
 ## Requirements
 
-MATLAB (tested with R2025b) with the Optimization
-(`fmincon`), Statistics and Machine Learning (`knnsearch`, `corr`,
-`bootstrp`, `prctile`), Curve Fitting (`smooth`) and Signal Processing
-(`fillgaps`, Figure 1 only) toolboxes.
+MATLAB (tested with R2025b). No toolbox is required:
+
+- Optimization Toolbox (`fmincon`) is used when available and reproduces
+  the reference results; otherwise `solver = 'auto'` switches to a bounded
+  `fminsearch` (see the check above). Set `solver` in
+  `main_rain2sm_12hr.m` to force either one.
+- `matlab.codetools.requiredFilesAndProducts` also lists the Statistics and
+  Machine Learning Toolbox, because `S5_quantreg.m` contains bootstrap
+  code. That branch runs only when its second output is requested, which
+  this code never does.
 
 ## Changes from the original example (August 2024)
 
@@ -120,6 +142,16 @@ MATLAB (tested with R2025b) with the Optimization
   7 days, not only the first one, and the 7-day offset follows `deltaT`
   (it was fixed at 14 steps). This changes flags only, not simulated SM.
 - Units comment of the loss corrected to (m3/m3)/day.
+- Toolbox calls replaced so that the code runs on base MATLAB:
+  `smooth(...,'lowess')` by `lowess_fit` (identical results for
+  non-uniform x, checked on 200 random cases including ties), `knnsearch`
+  by `min(abs(...))`, `nanmean` and `corr` by `mean(...,'omitnan')` and
+  `corrcoef`, and `fillgaps` (Figure 1 guide line only) by `fillmissing`.
+- `S4_smfilgaps.m` requests one output from `S5_quantreg`, which skips 200
+  unused bootstrap refits per call; the coefficients are unchanged and the
+  example runs about three times faster.
+- `S3_optparms.m`: optional `solver` argument with the `fminsearch`
+  fallback.
 
 ## Known limitations
 

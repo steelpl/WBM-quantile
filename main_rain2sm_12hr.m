@@ -83,6 +83,10 @@ beta_ini = [0.01; 0.1; 0.2; 0.3; 0.4; 0.5];
 reg_mode1 = 1;
 reg_mode2 = 2;
 
+% optimizer for the calibration: 'auto' uses fmincon (Optimization
+% Toolbox) when available, otherwise a bounded fminsearch (base MATLAB)
+solver = 'auto';
+
 % boolean index to save figures or not: save (1); not save (0);
 savefigbool = 1;
 
@@ -128,7 +132,7 @@ for i = pixel_id
     
     for j = 1:size(beta_ini,1)
 
-    [acal,Zcal,bcal] = S3_optparms([tt_datenum,gpm_p,vsm_p],[lb(:,2),lb(:,5)],deltaT,p1,p2,phi_p,idx_drydn,beta_ini(j),reg_mode1);
+    [acal,Zcal,bcal] = S3_optparms([tt_datenum,gpm_p,vsm_p],[lb(:,2),lb(:,5)],deltaT,p1,p2,phi_p,idx_drydn,beta_ini(j),reg_mode1,solver);
     [~, ts_cal, met_cal] = S4_smfilgaps([acal,Zcal,bcal],[tt_datenum,gpm_p,vsm_p],[lb(:,2),lb(:,5)],deltaT,p1,p2,phi_p,idx_drydn,reg_mode1); 
     Rcal(j) = met_cal(4);
     paras(j,:) = [acal,Zcal,bcal]; 
@@ -147,7 +151,7 @@ for i = pixel_id
     lb(:,7) = lb(:,2).*qreg(1) + qreg(2); 
 
     % calibration of parameters based on lowess regression (Akbar 2018)
-    [a2cal,Z2cal,~] = S3_optparms([tt_datenum,gpm_p,vsm_p],[lb(:,2),lb(:,5)],deltaT,p1,p2,phi_p,idx_drydn,0,reg_mode2);  
+    [a2cal,Z2cal,~] = S3_optparms([tt_datenum,gpm_p,vsm_p],[lb(:,2),lb(:,5)],deltaT,p1,p2,phi_p,idx_drydn,0,reg_mode2,solver);  
 
 end
 

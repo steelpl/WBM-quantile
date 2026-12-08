@@ -61,7 +61,7 @@ ax11.YAxis(1).Color = 'k';
 
 plot(tt,sm_outputs(:,1),'o','MarkerEdgeColor','k','MarkerFaceColor','b');
 hold on;
-plot(tt,fillgaps(sm_outputs(:,1)),'k--');
+plot(tt,fillmissing(sm_outputs(:,1),'linear'),'k--');   % guide line (fillgaps in the original)
 plot(tt(idx_drydn),sm_outputs(idx_drydn,1),'o','MarkerEdgeColor','k','MarkerFaceColor','r');
 
 ylim([-0.1,0.5]);
