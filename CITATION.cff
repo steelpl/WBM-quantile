@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "WBM-quantile: water-balance gap filling of 12-hourly SMAP soil moisture"
+type: software
+authors:
+  - family-names: Zhang
+    given-names: Runze
+    orcid: "https://orcid.org/0000-0001-5546-2518"
+  - family-names: Kim
+    given-names: Seokhyeon
+    orcid: "https://orcid.org/0000-0002-1819-8022"
+repository-code: "https://github.com/steelpl/WBM-quantile"
+keywords: [soil moisture, SMAP, gap filling, water balance, quantile regression, hydrology]
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Zhang
+      given-names: Runze
+    - family-names: Kim
+      given-names: Seokhyeon
+    - family-names: Kim
+      given-names: Hyunglok
+    - family-names: Fang
+      given-names: Bin
+    - family-names: Sharma
+      given-names: Ashish
+    - family-names: Lakshmi
+      given-names: Venkataraman
+  title: "Temporal Gap-Filling of 12-Hourly SMAP Soil Moisture Over the CONUS Using Water Balance Budgeting"
+  journal: "Water Resources Research"
+  year: 2023
+  volume: 59
+  issue: 12
+  start: e2023WR034457
+  doi: "10.1029/2023WR034457"
