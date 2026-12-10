@@ -2,6 +2,16 @@
 
 [![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=steelpl/WBM-quantile&file=main_rain2sm_12hr.m)
 
+![Overview: SMAP observations, the water balance step and the loss function](docs/overview.png)
+
+*(a) Example pixel (82), 90 days: SMAP soil moisture is observed every 2 to
+3 days (dots); the water balance model fills every 12-hour step (line)
+from GPM rain (bars). (b) Each step adds rain divided by the soil depth Z
+and removes a loss that depends on soil moisture. (c) The loss function is
+fitted to losses observed during SMAP dry-downs: segment B by quantile
+regression, A and C as linear extensions. Drawn from `reference/` by
+`docs/make_overview.py`.*
+
 MATLAB code and a worked example for filling temporal gaps in SMAP soil
 moisture with a simplified water balance model (WBM). Precipitation (GPM)
 adds water to the top soil layer, and a piecewise soil-moisture loss function
